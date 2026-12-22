@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DISCORT – Community</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#1e1f22;color:#f2f3f5;
+ font-family:Arial,sans-serif;height:100vh;overflow:hidden
+}
+.app{display:flex;height:100vh}
+.servers{width:68px;background:#17181c;padding:12px 9px;overflow:auto}
+.server{
+ width:48px;height:48px;border-radius:17px;background:#313338;
+ display:grid;place-items:center;margin-bottom:12px;
+ cursor:pointer;font-weight:bold;font-size:18px
+}
+.server.active,.server:hover{background:#5865f2;border-radius:14px}
+.sidebar{width:220px;background:#2b2d31;padding:18px 12px}
+.brand{font-size:23px;font-weight:bold;color:#8794ff;margin-bottom:28px}
+.channel{padding:10px;border-radius:7px;color:#b5bac1;cursor:pointer}
+.channel:hover,.channel.active{background:#404249;color:white}
+.category{font-size:11px;color:#949ba4;margin:20px 8px 8px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.header{height:62px;padding:20px;border-bottom:1px solid #25262a;font-weight:bold}
+.messages{flex:1;overflow:auto;padding:20px}
+.message{margin:0 0 22px;display:flex;gap:12px}
+.avatar{width:38px;height:38px;border-radius:50%;background:#5865f2;display:grid;place-items:center;flex-shrink:0}
+.username{font-weight:bold;margin-bottom:5px}
+.time{font-size:11px;color:#949ba4;font-weight:normal;margin-left:8px}
+.content{color:#dbdee1;line-height:1.5;overflow-wrap:anywhere}
+.composer{padding:14px 20px 22px}
+.composer form{display:flex;background:#383a40;border-radius:9px;padding:6px}
+.composer input{flex:1;background:none;border:0;outline:none;color:white;padding:12px;min-width:0}
+button{border:0;background:#5865f2;color:white;border-radius:7px;padding:10px 16px;cursor:pointer}
+button:hover{background:#4752c4}
+.members{width:180px;background:#2b2d31;padding:20px 12px}
+.member{color:#b5bac1;padding:12px 4px}
+.online{color:#3ba55c}
+.mobile-menu{display:none}
+@media(max-width:700px){
+ .sidebar{width:155px;padding:12px 8px}
+ .members{display:none}
+ .servers{width:57px;padding:10px 5px}
+ .server{width:43px;height:43px}
+ .messages{padding:14px}
+ .header{padding:20px 12px}
+ .composer{padding:10px}
+ .brand{font-size:19px}
+}
+@media(max-width:400px){
+ .sidebar{width:125px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="servers" id="servers">
+  <div class="server active" data-server="Discort">D</div>
+  <div class="server" data-server="Gaming">🎮</div>
+  <div class="server" data-server="Freunde">👥</div>
+  <div class="server" id="addServer">+</div>
+ </aside>
+
+ <aside class="sidebar">
+  <div class="brand">✦ DISCORT</div>
+  <div class="category">TEXTKANÄLE</div>
+  <div class="channel active" data-channel="allgemein"># allgemein</div>
+  <div class="channel" data-channel="gaming"># gaming</div>
+  <div class="channel" data-channel="memes"># memes</div>
+  <div class="category">SPRACHKANÄLE</div>
+  <div class="channel" data-channel="voice">🔊 Sprachchat</div>
+ </aside>
+
+ <main class="main">
+  <header class="header" id="channelTitle"># allgemein</header>
+  <section class="messages" id="messages">
+   <div class="message">
+    <div class="avatar">D</div>
+    <div>
+     <div class="username">Discort Bot <span class="time">Heute</span></div>
+     <div class="content">Willkommen bei DISCORT! 💜<br>Schön, dass du da bist. Schreib deine erste Nachricht!</div>
+    </div>
+   </div>
+  </section>
+  <div class="composer">
+   <form id="chatForm">
+    <input id="chatInput" placeholder="Nachricht an # allgemein" autocomplete="off">
+    <button type="submit">Senden</button>
+   </form>
+  </div>
+ </main>
+
+ <aside class="members">
+  <div class="category">MITGLIEDER</div>
+  <div class="member online">● Du (Online)</div>
+  <div class="member">● Discort Bot</div>
+ </aside>
+</div>
+
+<script>
+const messages=document.getElementById('messages');
+const input=document.getElementById('chatInput');
+const form=document.getElementById('chatForm');
+const title=document.getElementById('channelTitle');
+let currentServer='Discort';
+let currentChannel='allgemein';
+const history={};
+
+function key(){
+ return currentServer+'/'+currentChannel;
+}
+
+function render(){
+ messages.innerHTML='';
+ const items=history[key()]||[];
+ items.forEach(item=>addMessage(item.name,item.text,item.time));
+}
+
+function addMessage(name,text,time){
+ const el=document.createElement('div');
+ el.className='message';
+ const avatar=document.createElement('div');
+ avatar.className='avatar';
+ avatar.textContent=name[0].toUpperCase();
+ const body=document.createElement('div');
+ const username=document.createElement('div');
+ username.className='username';
+ username.textContent=name;
+ const stamp=document.createElement('span');
+ stamp.className='time';
+ stamp.textContent=time;
+ username.appendChild(stamp);
+ const content=document.createElement('div');
+ content.className='content';
+ content.textContent=text;
+ body.append(username,content);
+ el.append(avatar,body);
+ messages.appendChild(el);
+ messages.scrollTop=messages.scrollHeight;
+}
+
+form.addEventListener('submit',e=>{
+ e.preventDefault();
+ const text=input.value.trim();
+ if(!text)return;
+ if(currentChannel==='voice'){
+  alert('Sprachchat kommt in einer späteren Version!');
+  return;
+ }
+ if(!history[key()])history[key()]=[];
+ const time=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+ history[key()].push({name:'Du',text,time});
+ render();
+ input.value='';
+});
+
+document.querySelectorAll('.channel').forEach(channel=>{
+ channel.addEventListener('click',()=>{
+  document.querySelectorAll('.channel').forEach(c=>c.classList.remove('active'));
+  channel.classList.add('active');
+  currentChannel=channel.dataset.channel;
+  title.textContent=currentChannel==='voice'?'🔊 Sprachchat':'# '+currentChannel;
+  input.placeholder='Nachricht an # '+currentChannel;
+  render();
+ });
+});
+
+document.querySelectorAll('[data-server]').forEach(server=>{
+ server.addEventListener('click',()=>{
+  document.querySelectorAll('.server').forEach(s=>s.classList.remove('active'));
+  server.classList.add('active');
+  currentServer=server.dataset.server;
+  render();
+ });
+});
+
+document.getElementById('addServer').addEventListener('click',()=>{
+ const name=prompt('Wie soll dein neuer Server heißen?');
+ if(!name||!name.trim())return;
+ const serverName=name.trim().slice(0,20);
+ const server=document.createElement('div');
+ server.className='server';
+ server.textContent=serverName[0].toUpperCase();
+ server.dataset.server=serverName;
+ document.getElementById('servers').insertBefore(
+  server,document.getElementById('addServer')
+ );
+ server.addEventListener('click',()=>{
+  document.querySelectorAll('.server').forEach(s=>s.classList.remove('active'));
+  server.classList.add('active');
+  currentServer=serverName;
+  render();
+ });
+ server.click();
+});
+</script>
+</body>
+</html>
